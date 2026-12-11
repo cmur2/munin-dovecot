@@ -13,7 +13,6 @@
 #
 
 require 'csv'
-require 'open-uri'
 
 script = File.basename($0)
 @mode = script.gsub('dovecot_', '')
@@ -31,11 +30,12 @@ def echo_connections()
 		puts "nimap.label imap"
 		puts "nimap.info Number of imap connections currently open."
 		puts "nimap.type GAUGE"
+		puts "nimap.min 0"
 	else
-		output = `doveadm oldstats dump session connected`
-		csv_data = CSV.parse(output, {:col_sep => "\t"})
+		output = `doveadm -f tab who -1`
+		csv_data = CSV.parse(output, col_sep: "\t")
 		exit 1 if csv_data.empty?
-		puts "nimap.value #{csv_data.select { |x| x[3] == 'imap'}.size}"
+		puts "nimap.value #{csv_data.select { |x| x[1] == 'imap'}.size}"
 	end
 end
 
